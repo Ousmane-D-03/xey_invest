@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.schemas.users import UserCreate, UserLogin
-from backend.models.user import User
+from backend.models.user import Role, User
 from backend.auth import hash_password, verify_password, create_access_token
 
 router = APIRouter()
@@ -19,7 +19,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         email=user.email,
         hashed_password=hashed_password,
         secteur_activite=user.secteur_activite,
-        role=user.role
+        role=Role.INVESTOR
     )
     db.add(new_user)
     db.commit()

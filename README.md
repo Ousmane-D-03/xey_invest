@@ -95,7 +95,7 @@ pytest tests/ -v
 | PATCH | `/campaigns/{id}/status` | Valider/suspendre une campagne (admin) |
 | POST | `/investments` | Investir dans une campagne |
 | POST | `/distributions` | Déclencher une distribution (porteur de projet) |
-| PATCH | `/distributions/{id}/validate` | Valider une distribution (admin) |
+| PATCH | `/distributions/{id}/validate` | Valider une distribution (admin), retourne la distribution et sa répartition |
 
 ## Feuille de route
 

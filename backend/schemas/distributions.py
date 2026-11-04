@@ -14,9 +14,18 @@ class DistributionListResponse(BaseModel):
 
     class Config:
         orm_mode = True
+        from_attributes = True
 
 class DistributionDetailResponse(DistributionListResponse):
     campaign_title: str | None = None
     
     class Config:
         orm_mode = True
+
+class DistributionAllocation(BaseModel):
+    user_id: int
+    montant: float
+
+class DistributionValidationResponse(BaseModel):
+    distribution: DistributionListResponse
+    repartition: list[DistributionAllocation]

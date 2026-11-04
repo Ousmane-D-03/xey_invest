@@ -2,7 +2,8 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 from backend.main import app
-from backend.database import Base, engine
+from backend.database import Base, engine, SessionLocal
+from backend.models.user import Role, User
 
 
 client = TestClient(app)
@@ -24,6 +25,12 @@ def register_and_login_user(role="investor"):
     payload = build_user_payload(role=role)
     register_response = client.post("/auth/register", json=payload)
     assert register_response.status_code == 200
+
+    if role != "investor":
+        with SessionLocal() as db:
+            user = db.query(User).filter(User.id == register_response.json()["user_id"]).first()
+            user.role = Role(role)
+            db.commit()
 
     login_response = client.post(
         "/auth/login",
@@ -55,6 +62,15 @@ def test_register_success():
 
     assert response.status_code == 200
     assert "user_id" in response.json()
+
+def test_register_ignores_client_supplied_role():
+    payload = build_user_payload(role="admin")
+    response = client.post("/auth/register", json=payload)
+
+    assert response.status_code == 200
+    with SessionLocal() as db:
+        user = db.query(User).filter(User.id == response.json()["user_id"]).first()
+        assert user.role == Role.INVESTOR
 
 
 def test_register_duplicate_returns_existing_user():
@@ -158,5 +174,3 @@ def test_create_distribution_for_campaign_succeeds():
 
 def teardown_module():
     Base.metadata.drop_all(bind=engine)
-
-

@@ -1,5 +1,9 @@
 from fastapi import APIRouter, Depends
-from backend.schemas.distributions import CreateDitribution, DistributionListResponse
+from backend.schemas.distributions import (
+    CreateDitribution,
+    DistributionListResponse,
+    DistributionValidationResponse,
+)
 from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.auth import get_current_user
@@ -43,8 +47,8 @@ def get_distribution_by_campaign(campaign_id: int, db: Session = Depends(get_db)
     distributions = db.query(Distribution).filter(Distribution.campaign_id == campaign_id ).all()
     return distributions
 
-@router.patch("/distributions/{id}/validate", response_model=List[DistributionListResponse])
-def validate_distributiion(id: int ,db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+@router.patch("/distributions/{id}/validate", response_model=DistributionValidationResponse)
+def validate_distribution(id: int ,db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
 
     if not current_user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not authenticated")
@@ -63,21 +67,20 @@ def validate_distributiion(id: int ,db: Session = Depends(get_db), current_user:
         raise HTTPException(status_code=404, detail="Campaign not found")
 
     total_invested_parts = sum(inv.nombrePartAchetees for inv in campaign.investments)
-    total_distribution_amount = total_invested_parts * campaign.prixUnitairePart * campaign.tauxRendement
+    total_distribution_amount = total_invested_parts * campaign.unit_price * campaign.yield_rate
 
     repartition = []
     for inv in campaign.investments:
-        montant = (inv.nombrePartAchetees / campaign.nombreTotalParts) * total_distribution_amount
+        montant = (inv.nombrePartAchetees / campaign.total_parts) * total_distribution_amount
         repartition.append({
             "user_id": inv.user_id,
             "montant": montant
         })
 
-
+    distribution.statut = DistributionStatus.VALIDEE
     db.commit()
     db.refresh(distribution)
     
     return {"distribution": distribution, "repartition": repartition}
-
 
 

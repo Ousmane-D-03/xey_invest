@@ -151,4 +151,23 @@ jobs:
           format: table
           exit-code: 0
           severity: HIGH,CRITICAL
+  
+  deploy:
+  needs: docker_build
+  if: github.ref == 'refs/heads/main'
+  runs-on: ubuntu-latest
+  steps:
+    - name: Déploiement par SSH
+      uses: appleboy/ssh-action@v1
+      with:
+        host: ${{ secrets.DEPLOY_HOST }}
+        username: ${{ secrets.DEPLOY_USER }}
+        key: ${{ secrets.DEPLOY_SSH_KEY }}
+        script: |
+          set -e
+          cd ~/xey_invest
+          echo "TAG=${{ github.sha }}" > .tag
+          TAG=${{ github.sha }} docker compose -f docker-compose.prod.yaml pull
+          TAG=${{ github.sha }} docker compose -f docker-compose.prod.yaml up -d --remove-orphans
+          docker image prune -f
 
