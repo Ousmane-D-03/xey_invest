@@ -1,6 +1,6 @@
 FROM node:20-alpine
 
-RUN npm install -g npm@latest
+RUN npm install -g npm@11
 
 WORKDIR /app
 
