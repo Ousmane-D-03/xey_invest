@@ -1,12 +1,12 @@
 FROM node:20-alpine
 
+RUN npm install -g npm@latest
+
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 
-RUN npm install
-
-RUN npm install lucide-react
+RUN npm ci
 
 COPY . .
 
