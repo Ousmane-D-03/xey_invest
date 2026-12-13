@@ -146,11 +146,13 @@ jobs:
       - name: Run Trivy (scan frontend image)
         uses: aquasecurity/trivy-action@master
         with:
+          
           scan-type: image
           image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_REPOSITORY }}:frontend-latest
           format: table
-          exit-code: 0
-          severity: HIGH,CRITICAL
+          severity: CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
   
   deploy:
     needs: docker_build
